@@ -6,79 +6,227 @@
 <title>Trading Rules Lab</title>
 <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
 <style>
-  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; background:#fff; color:#0f172a; }
-  .wrap { max-width:980px; margin:0 auto; padding:28px 24px 64px; }
-  h1 { font-size:22px; margin:0 0 4px; }
-  .sub { color:#64748b; font-size:13px; margin-bottom:20px; }
-  .perf { display:flex; flex-direction:column; gap:14px; margin-bottom:22px; }
-  .card { border:1px solid #e5e7eb; border-radius:10px; padding:16px 18px; background:#fafafa; width:100%; }
-  .card h3 { margin:0 0 8px; font-size:13px; text-transform:uppercase; letter-spacing:.04em; color:#64748b; }
-  .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
-  .stat .k { font-size:11px; color:#94a3b8; }
-  .stat .v { font-size:22px; font-weight:700; margin-top:2px; }
-  .rule-row { border:1px solid #e5e7eb; border-radius:8px; padding:12px 14px; margin-top:10px; background:#fff; cursor:pointer; }
-  .rule-row:first-of-type { margin-top:4px; }
-  .rule-row:hover { border-color:#86efac; }
-  .rule-row.open { border-color:#16a34a; background:#f0fdf4; }
-  .rule-row h4 { margin:0 0 6px; font-size:14px; }
-  .rule-logic { display:none; margin-top:12px; padding-top:12px; border-top:1px solid #dcfce7; }
-  .rule-row.open .rule-logic { display:block; }
-  .logic-block { margin-bottom:10px; }
-  .logic-block .lbl { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:#15803d; margin-bottom:3px; }
-  .logic-block .txt { font-size:13px; color:#334155; line-height:1.55; }
-  .card.clickable { cursor:pointer; }
-  .card.clickable:hover { border-color:#93c5fd; }
-  .card.open { border-color:#2563eb; background:#f8fbff; }
-  .period-panel { display:none; margin-top:14px; padding-top:12px; border-top:1px solid #e2e8f0; }
-  .card.open .period-panel, .rule-row.open .period-panel { display:block; }
-  .period-table { width:100%; border-collapse:collapse; font-size:13px; }
-  .period-table th, .period-table td { text-align:left; padding:6px 8px; border-bottom:1px solid #eef2f7; }
-  .period-table th { color:#64748b; font-weight:600; font-size:11px; text-transform:uppercase; letter-spacing:.03em; }
-  .pos { color:#16a34a; } .neg { color:#ef4444; }
-  .sq { transition:transform .1s, box-shadow .1s; }
-  .sq:hover { transform:scale(1.45); box-shadow:0 2px 6px rgba(0,0,0,.2); z-index:10; }
-  #day-detail { display:none; margin-top:20px; padding-top:16px; border-top:2px solid #e5e7eb; }
-  .trig { border:1px solid #e5e7eb; border-radius:8px; padding:12px 14px; margin-bottom:8px; background:#fff; cursor:pointer; }
-  .trig:hover { border-color:#86efac; }
-  .trig.active { border-color:#16a34a; background:#f0fdf4; }
-  .muted { color:#64748b; font-size:12px; }
-  #chart-panel { display:none; margin-top:16px; }
-  #chart-caption { font-size:13px; color:#475569; margin-bottom:8px; }
-  #chart { height:460px; border-radius:10px; overflow:hidden; background:#1a2332; }
-  .toggles { display:flex; flex-wrap:wrap; gap:12px; margin:10px 0; font-size:12px; color:#475569; }
-  .pill { display:inline-block; font-size:11px; padding:2px 8px; border-radius:999px; background:#e2e8f0; color:#334155; margin-right:6px; }
+  :root {
+    --ink: #142033;
+    --body: #334155;
+    --muted: #64748b;
+    --line: #e6ebf2;
+    --bg: #f4f6f8;
+    --card: #fff;
+    --green: #15803d;
+    --red: #dc2626;
+    --buy: #16a34a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 36px 20px 72px; }
+  header { margin-bottom: 28px; }
+  .kicker {
+    margin: 0 0 6px;
+    font-size: 12px;
+    font-weight: 650;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  h1 {
+    margin: 0 0 10px;
+    font-size: 32px;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+  }
+  .lede {
+    margin: 0 0 10px;
+    max-width: 62ch;
+    font-size: 16.5px;
+    line-height: 1.55;
+    color: var(--body);
+  }
+  .meta { margin: 0; font-size: 13px; color: var(--muted); }
+  .stack { display: flex; flex-direction: column; gap: 16px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px 18px 16px;
+  }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+  }
+  h2 { margin: 0; font-size: 18px; letter-spacing: -0.02em; }
+  h3 { margin: 0; font-size: 16px; letter-spacing: -0.01em; line-height: 1.35; }
+  .hint { flex-shrink: 0; font-size: 13px; color: #2563eb; font-weight: 600; }
+  .hint-close { display: none; }
+  .open > .card-head .hint-open { display: none; }
+  .open > .card-head .hint-close { display: inline; }
+  .card.clickable, .rule-row { cursor: pointer; }
+  .card.clickable:hover, .rule-row:hover { border-color: #cbd5e1; }
+  .card.open { border-color: #93c5fd; }
+  .explain { margin: 8px 0 0; font-size: 14px; color: var(--body); line-height: 1.55; }
+  .blurb { margin: 8px 0 0; font-size: 14.5px; color: var(--body); line-height: 1.55; }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px 18px;
+    margin-top: 16px;
+  }
+  .stat .k { font-size: 12px; color: var(--muted); }
+  .stat .v {
+    margin-top: 2px;
+    font-size: 26px;
+    font-weight: 680;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+  .pos { color: var(--green); }
+  .neg { color: var(--red); }
+  .rule-row {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px 14px 12px;
+    margin-top: 12px;
+    background: #fff;
+  }
+  .rule-row.open { border-color: #86efac; background: #f8fdf9; }
+  .rule-logic { display: none; margin-top: 14px; padding-top: 14px; border-top: 1px solid #dcfce7; }
+  .rule-row.open .rule-logic { display: block; cursor: default; }
+  .period-panel { display: none; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .card.open .period-panel { display: block; }
+  .logic-block { margin: 0 0 14px; }
+  .lbl { font-size: 13px; font-weight: 680; color: var(--ink); margin-bottom: 4px; }
+  .txt { font-size: 14.5px; color: var(--body); line-height: 1.6; }
+  .sketch {
+    width: 100%;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: #fff;
+    display: block;
+    margin-top: 6px;
+  }
+  .cap { margin-top: 8px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .gloss {
+    background: #f8fafc;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .gloss div { margin: 5px 0; }
+  .table-scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 640px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid #eef2f7; vertical-align: top; white-space: nowrap; }
+  th { color: var(--muted); font-weight: 650; font-size: 11px; letter-spacing: .03em; text-transform: uppercase; }
+  .cal-block { margin-top: 8px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 8px 0 12px; }
+  .key { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--body); }
+  .sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  .cal-scroll { overflow-x: auto; padding-bottom: 4px; }
+  .cal-row { display: flex; align-items: center; gap: 3px; margin-bottom: 3px; min-width: max-content; }
+  .cal-label { width: 52px; flex-shrink: 0; text-align: right; padding-right: 6px; font-size: 11px; font-weight: 650; color: var(--muted); }
+  .cell {
+    width: 13px; height: 13px; border-radius: 3px; flex-shrink: 0;
+  }
+  .cell.daynum { background: transparent; height: auto; font-size: 9px; color: #94a3b8; text-align: center; line-height: 1; }
+  .sq { cursor: pointer; background: var(--buy); }
+  .sq:hover { outline: 2px solid #14532d; outline-offset: 1px; }
+  .sq.on { outline: 2px solid #1d4ed8; outline-offset: 1px; }
+  #day-detail, #chart-panel { display: none; }
+  .trade {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-top: 8px;
+    background: #fff;
+    cursor: pointer;
+  }
+  .trade:hover { border-color: #86efac; }
+  .trade.active { border-color: #16a34a; background: #f8fdf9; }
+  .trade-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .ticker { font-size: 16px; font-weight: 750; letter-spacing: -0.02em; }
+  .pill {
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #eef2f7;
+    color: #334155;
+  }
+  .nums { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 8px; font-size: 14px; }
+  .toggles { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 12px 0; font-size: 13px; color: var(--body); }
+  #chart { height: 460px; border-radius: 12px; overflow: hidden; background: #1a2332; }
+  footer {
+    margin-top: 28px;
+    font-size: 12px;
+    color: #94a3b8;
+    line-height: 1.5;
+  }
+  @media (max-width: 560px) {
+    h1 { font-size: 26px; }
+    .stats { grid-template-columns: 1fr; gap: 10px; }
+    .stat { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+    .stat .v { font-size: 22px; margin-top: 0; }
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>Trading Rules Lab</h1>
-  <p class="sub" id="sub">Loading…</p>
-  <div class="perf" id="perf"></div>
+  <header>
+    <p class="kicker">Paper trading notebook</p>
+    <h1>Trading Rules Lab</h1>
+    <p class="lede">One breakout rule, written the way you’d explain it to a friend. Each buy is a pretend $1,000. We then see whether those buys beat the S&P 500. This is not real money, and it is not advice.</p>
+    <p class="meta" id="sub">Loading the notebook…</p>
+  </header>
 
-  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:14px" id="legend"></div>
-  <div id="calendar"></div>
-  <div id="day-detail"></div>
-  <div id="chart-panel">
-    <div id="chart-caption"></div>
+  <div class="stack" id="perf"></div>
+
+  <section class="card cal-block">
+    <h2>When it bought</h2>
+    <p class="explain">Green is a day the rule bought something. Gray is a trading day with no buy. Weekends are left blank.</p>
+    <div class="legend" id="legend"></div>
+    <div class="cal-scroll" id="calendar"></div>
+    <p class="explain">Click a green day to see the stocks. Click a stock to open the chart.</p>
+  </section>
+
+  <section class="card" id="day-detail"></section>
+
+  <section class="card" id="chart-panel">
+    <div id="chart-caption" class="explain" style="margin-top:0"></div>
     <div class="toggles">
-      <label><input type="checkbox" data-ma="sma50" checked> SMA50</label>
-      <label><input type="checkbox" data-ma="sma150" checked> SMA150</label>
-      <label><input type="checkbox" data-ma="sma200" checked> SMA200</label>
-      <label><input type="checkbox" data-ma="ema21"> EMA21</label>
-      <label><input type="checkbox" data-ma="ema9" checked> EMA9 (trail)</label>
+      <label><input type="checkbox" data-ma="sma50" checked> 50-day average</label>
+      <label><input type="checkbox" data-ma="sma150" checked> 150-day average</label>
+      <label><input type="checkbox" data-ma="sma200" checked> 200-day average</label>
+      <label><input type="checkbox" data-ma="ema21"> 21-day average</label>
+      <label><input type="checkbox" data-ma="ema9" checked> 9-day average (the trail)</label>
     </div>
     <div id="chart"></div>
-  </div>
+  </section>
+
+  <footer>Paper trades only. A green day means the rule would have bought, not that you should. Prices can be revised, and past results don’t say what happens next.</footer>
 </div>
 
 <script>
-const COLOR = { trigger: "#22c55e", idle: "#e2e8f0" };
+const COLOR = { trigger: "#16a34a", idle: "#e2e8f0" };
 const MA_STYLE = {
-  sma50:  { name: "SMA50",  color: "#f5a623", width: 1.2 },
-  sma150: { name: "SMA150", color: "#a78bfa", width: 1.2 },
-  sma200: { name: "SMA200", color: "#60a5fa", width: 1.2 },
-  ema21:  { name: "EMA21",  color: "#94a3b8", width: 1.0 },
-  ema9:   { name: "EMA9",   color: "#f472b6", width: 1.4 },
+  sma50:  { name: "50-day",  color: "#f5a623", width: 1.2 },
+  sma150: { name: "150-day", color: "#a78bfa", width: 1.2 },
+  sma200: { name: "200-day", color: "#60a5fa", width: 1.2 },
+  ema21:  { name: "21-day",  color: "#94a3b8", width: 1.0 },
+  ema9:   { name: "9-day",   color: "#f472b6", width: 1.4 },
+};
+const WINDOW_NAME = { "12m": "12 months", "6m": "6 months", "3m": "3 months", "1m": "1 month" };
+const REASON = {
+  "stop": "Sold because price hit the stop.",
+  "3R partial": "Sold a slice once the gain was about three times the initial risk.",
+  "close<EMA9": "Sold the rest after a close under the 9-day average.",
+  "stale breakout": "Sold because it barely moved in the first 8 days.",
+  "open": "Still holding.",
 };
 
 let DATA = null;
@@ -89,12 +237,15 @@ function fmtPct(v) {
   return (v >= 0 ? "+" : "") + (v * 100).toFixed(1) + "%";
 }
 function cls(v) { return v >= 0 ? "pos" : "neg"; }
+function money(v) {
+  if (v == null || Number.isNaN(Number(v))) return "—";
+  return "$" + Number(v).toFixed(2);
+}
 function stakeRoi(pnl, stake) {
   const s = stake || (DATA && DATA.performance && DATA.performance.stake_per_trigger) || 1000;
   return s ? pnl / s : 0;
 }
 function blockRoi(block) {
-  // Prefer scale-free equal-weight hold returns; fall back to $ book only if missing
   const cap = block.capital_deployed || ((block.n_triggers || 0) * ((DATA && DATA.performance && DATA.performance.stake_per_trigger) || 1000)) || 1;
   return {
     realized: block.realized_roi != null ? block.realized_roi : (block.realized_pnl || 0) / cap,
@@ -102,141 +253,180 @@ function blockRoi(block) {
     total: block.total_roi != null ? block.total_roi : (block.total_pnl || 0) / cap,
   };
 }
-/** Rule's share of overall P&L bucket (0–1+). null if overall bucket ~0. */
 function shareOfOverall(part, whole) {
   if (whole == null || Math.abs(whole) < 1e-9) return null;
   return part / whole;
 }
 function monthAbbr(m) {
-  return ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][m-1];
+  return ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][m - 1];
 }
-
+function niceDate(iso) {
+  if (!iso || String(iso).length < 10) return iso || "";
+  const [y, m, d] = String(iso).slice(0, 10).split("-").map(Number);
+  if (!y || !m || !d) return iso;
+  return monthAbbr(m) + " " + d + ", " + y;
+}
 function nl(s) {
   if (!s) return "—";
   return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\n/g, "<br>");
 }
+function isWeekend(ds) {
+  const d = new Date(ds + "T12:00:00");
+  const w = d.getDay();
+  return w === 0 || w === 6;
+}
+function reasonText(t) {
+  const r = (t.reason || "").trim();
+  if (t.status !== "realized" && (!r || r === "open")) return "Still holding.";
+  return REASON[r] || (r ? r : "");
+}
+function kindText(k) {
+  if (k === "3C") return "The box was still under the old high.";
+  if (k === "VCP") return "The box was up near the old high.";
+  return "";
+}
+function oneRule() {
+  return !DATA || !DATA.performance || Object.keys(DATA.performance.by_rule || {}).length < 2;
+}
+
 function exampleHtml(logic) {
   if (!logic || !logic.example_image) {
-    return `<div class="logic-block" style="background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;padding:10px 12px">
-      <div class="lbl">示意图 / Example</div>
-      <div class="txt muted">Missing example sketch — every rule should ship portal/rules/&lt;id&gt;_example.jpg</div>
-    </div>`;
+    return `<div class="logic-block"><div class="lbl">The picture</div><div class="txt">No picture for this rule yet.</div></div>`;
   }
   const cap = logic.example_caption
-    ? `<div class="muted" style="margin-top:8px;font-size:12px;line-height:1.45">${nl(logic.example_caption)}</div>`
-    : "";
+    ? `<div class="cap">${nl(logic.example_caption)}</div>` : "";
   return `<div class="logic-block">
-    <div class="lbl">示意图 / Example（一看就懂）</div>
-    <img src="${logic.example_image}" alt="Rule example"
-      style="width:100%;max-width:860px;border-radius:8px;border:1px solid #e5e7eb;margin-top:6px;background:#fff;display:block"/>
+    <div class="lbl">The picture</div>
+    <img class="sketch" src="${logic.example_image}" alt="Diagram of the tight-base breakout"/>
     ${cap}
   </div>`;
 }
 function glossaryHtml(glossary) {
   if (!glossary || !glossary.length) return "";
   const items = glossary.map(g =>
-    `<div style="margin:4px 0"><b>${nl(g.term)}</b> — ${nl(g.def)}</div>`
+    `<div><b>${nl(g.term)}</b> — ${nl(g.def)}</div>`
   ).join("");
-  return `<div class="logic-block" style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:10px 12px">
-    <div class="lbl">术语（只解释一次）</div>
-    <div class="txt">${items}</div>
-  </div>`;
+  return `<div class="logic-block gloss"><div class="lbl">A few words</div><div class="txt">${items}</div></div>`;
 }
 function periodTableHtml(periods) {
-  if (!periods) return '<p class="muted">No period stats yet</p>';
+  if (!periods) return '<p class="explain">No window breakdown yet.</p>';
   const labels = (DATA.performance.periods || ["12m", "6m", "3m", "1m"]);
   let rows = "";
   for (const lab of labels) {
     const p = periods[lab];
     if (!p) continue;
+    const name = WINDOW_NAME[lab] || lab;
     rows += `<tr>
-      <td><b>${lab}</b><div class="muted">${p.start} → ${p.end}</div></td>
+      <td><b>${name}</b><div class="meta">${niceDate(p.start)} – ${niceDate(p.end)}</div></td>
       <td class="${cls(p.total_roi)}">${fmtPct(p.total_roi)}</td>
       <td class="${cls(p.realized_roi)}">${fmtPct(p.realized_roi)}</td>
       <td class="${cls(p.unrealized_roi)}">${fmtPct(p.unrealized_roi)}</td>
       <td class="${p.spy==null?'':cls(p.spy)}">${p.spy==null?'—':fmtPct(p.spy)}</td>
       <td class="${p.alpha==null?'':cls(p.alpha)}">${p.alpha==null?'—':fmtPct(p.alpha)}</td>
-      <td class="muted">${p.n_triggers}</td>
+      <td class="meta">${p.n_triggers}</td>
     </tr>`;
   }
-  return `<table class="period-table">
+  return `<div class="table-scroll"><table>
     <thead><tr>
-      <th>Window</th><th>Total</th><th>Realized</th><th>Unrealized</th><th>SPY (same hold)</th><th>Alpha</th><th>Trades</th>
+      <th>Window</th><th>All trades</th><th>Closed</th><th>Still open</th><th>S&amp;P 500</th><th>Beat the S&amp;P by</th><th>Buys</th>
     </tr></thead>
     <tbody>${rows}</tbody>
-  </table>
-  <p class="muted" style="margin-top:8px">No AUM assumption. Each trade = 1 unit. Stock return entry→exit (or mark if open) vs SPY over the <b>same dates</b>. Metrics = equal-weight average across trades. Alpha = avg(stock − SPY). $1k is only sizing for paper charts, not the return denominator.</p>`;
+  </table></div>
+  <p class="explain">Each trade counts once. A stock’s result runs from the buy to the sale, or to the latest price if we still hold it. The S&amp;P 500 column uses those same dates. The $1,000 size is only so each trade is easy to picture. The percentages are not divided by it.</p>`;
+}
+
+function spyLine(block) {
+  const bits = [];
+  if (block.spy_matched != null) {
+    bits.push(`Over those same days, the S&amp;P 500 made <b class="${cls(block.spy_matched)}">${fmtPct(block.spy_matched)}</b>.`);
+  }
+  if (block.alpha != null) {
+    const gap = block.alpha >= 0
+      ? `came out <b class="pos">${fmtPct(block.alpha)}</b> ahead of it`
+      : `lagged it by <b class="neg">${fmtPct(Math.abs(block.alpha))}</b>`;
+    const beat = block.pct_beat_spy != null
+      ? `. ${(block.pct_beat_spy * 100).toFixed(0)}% of the trades beat it on their own`
+      : "";
+    bits.push(`On average they ${gap}${beat}.`);
+  } else if (block.pct_beat_spy != null) {
+    bits.push(`${(block.pct_beat_spy * 100).toFixed(0)}% of the trades beat the S&amp;P 500 on their own.`);
+  }
+  return bits.join(" ");
 }
 
 function buildPerf() {
   const o = DATA.performance.overall;
   const or = blockRoi(o);
+  const win = DATA.window || {};
+  const multi = !oneRule();
   let rulesHtml = "";
   for (const [rid, r] of Object.entries(DATA.performance.by_rule)) {
     const meta = (DATA.rules && DATA.rules[rid]) || {};
     const logic = r.logic || meta.logic || {};
     const rr = blockRoi(r);
-    const sTotal = shareOfOverall(r.total_pnl, o.total_pnl);
-    const sReal = shareOfOverall(r.realized_pnl, o.realized_pnl);
-    const sUnreal = shareOfOverall(r.unrealized_pnl, o.unrealized_pnl);
-    const share = (s) => s == null ? "" : ` <span class="muted" style="font-size:12px;font-weight:500">(${fmtPct(s)} of overall)</span>`;
+    const share = (part, whole) => {
+      if (!multi) return "";
+      const s = shareOfOverall(part, whole);
+      if (s == null) return "";
+      return ` <span class="meta">(${(s * 100).toFixed(0)}% of the book)</span>`;
+    };
+    const blurb = r.blurb || meta.blurb || "";
     rulesHtml += `
       <div class="rule-row" id="rule-${rid}" onclick="toggleRule('${rid}')">
-        <h4>${r.title || rid} <span class="muted" style="font-weight:500">· click for logic + windows</span></h4>
-        <div class="stats">
-          <div class="stat"><div class="k">Total gain/loss</div><div class="v ${cls(rr.total)}">${fmtPct(rr.total)}${share(sTotal)}</div></div>
-          <div class="stat"><div class="k">Realized gain/loss</div><div class="v ${cls(rr.realized)}">${fmtPct(rr.realized)}${share(sReal)}</div></div>
-          <div class="stat"><div class="k">Unrealized gain/loss</div><div class="v ${cls(rr.unrealized)}">${fmtPct(rr.unrealized)}${share(sUnreal)}</div></div>
+        <div class="card-head">
+          <h3>${nl(r.title || rid)}</h3>
+          <span class="hint"><span class="hint-open">How it works</span><span class="hint-close">Hide</span></span>
         </div>
-        <div class="muted" style="margin-top:6px">Rolling 12m · ${r.n_triggers} triggers · Closed ${r.n_realized} · Open ${r.n_unrealized}
-          ${r.spy_matched!=null ? ` · matched SPY <b class="${cls(r.spy_matched)}">${fmtPct(r.spy_matched)}</b>` : ""}
-          ${r.alpha!=null ? ` · alpha <b class="${cls(r.alpha)}">${fmtPct(r.alpha)}</b>` : ""}</div>
+        ${blurb ? `<p class="blurb">${nl(blurb)}</p>` : ""}
+        ${multi ? `<div class="stats">
+          <div class="stat"><div class="k">All trades</div><div class="v ${cls(rr.total)}">${fmtPct(rr.total)}${share(r.total_pnl, o.total_pnl)}</div></div>
+          <div class="stat"><div class="k">Closed</div><div class="v ${cls(rr.realized)}">${fmtPct(rr.realized)}${share(r.realized_pnl, o.realized_pnl)}</div></div>
+          <div class="stat"><div class="k">Still open</div><div class="v ${cls(rr.unrealized)}">${fmtPct(rr.unrealized)}${share(r.unrealized_pnl, o.unrealized_pnl)}</div></div>
+        </div>
+        <p class="explain">${r.n_triggers} buys over the last 12 months. ${r.n_realized} closed, ${r.n_unrealized} still open. ${spyLine(r)}</p>` : ""}
         <div class="rule-logic" onclick="event.stopPropagation()">
           ${exampleHtml(logic)}
           ${glossaryHtml(logic.glossary)}
-          <div class="logic-block"><div class="lbl">股票池 / Universe</div><div class="txt">${nl(logic.universe)}</div></div>
-          <div class="logic-block"><div class="lbl">选股 / Select</div><div class="txt">${nl(logic.select)}</div></div>
-          <div class="logic-block"><div class="lbl">买入 / Buy</div><div class="txt">${nl(logic.buy)}</div></div>
-          <div class="logic-block"><div class="lbl">止损 / Stop</div><div class="txt">${nl(logic.stop)}</div></div>
-          <div class="logic-block"><div class="lbl">止盈 / Take profit</div><div class="txt">${nl(logic.take_profit)}</div></div>
-          <div class="period-panel" style="display:block;border-top:1px solid #dcfce7;margin-top:12px;padding-top:12px">
-            <div class="muted" style="margin-bottom:6px">Rolling windows · vs SPY</div>
+          <div class="logic-block"><div class="lbl">Which stocks</div><div class="txt">${nl(logic.universe)}</div></div>
+          <div class="logic-block"><div class="lbl">What we look for</div><div class="txt">${nl(logic.select)}</div></div>
+          <div class="logic-block"><div class="lbl">When we buy</div><div class="txt">${nl(logic.buy)}</div></div>
+          <div class="logic-block"><div class="lbl">The stop</div><div class="txt">${nl(logic.stop)}</div></div>
+          <div class="logic-block"><div class="lbl">Taking a profit</div><div class="txt">${nl(logic.take_profit)}</div></div>
+          <div class="logic-block">
+            <div class="lbl">Shorter windows</div>
             ${periodTableHtml(r.periods)}
           </div>
         </div>
       </div>`;
   }
-  const win = DATA.window || {};
   document.getElementById("perf").innerHTML = `
-    <div class="card clickable" id="overall-card" onclick="toggleOverall()">
-      <h3>Overall paper P&amp;L <span class="muted" style="font-weight:500;text-transform:none;letter-spacing:0">· click for 12m/6m/3m/1m</span></h3>
-      <p class="muted" style="margin:0 0 10px">Rolling 12m (${win.start || "?"} → ${win.end || "?"}) · scale-free: equal-weight per trade vs SPY on the same hold (no $10k/$100k book)</p>
-      <div class="stats">
-        <div class="stat"><div class="k">Total gain/loss</div><div class="v ${or.total==null?'':cls(or.total)}">${fmtPct(or.total)}</div></div>
-        <div class="stat"><div class="k">Realized gain/loss</div><div class="v ${or.realized==null?'':cls(or.realized)}">${fmtPct(or.realized)}</div></div>
-        <div class="stat"><div class="k">Unrealized gain/loss</div><div class="v ${or.unrealized==null?'':cls(or.unrealized)}">${fmtPct(or.unrealized)}</div></div>
+    <article class="card clickable" id="overall-card" onclick="toggleOverall()">
+      <div class="card-head">
+        <h2>How the trades did</h2>
+        <span class="hint"><span class="hint-open">Shorter windows</span><span class="hint-close">Hide</span></span>
       </div>
-      <div class="muted" style="margin-top:8px">Closed ${o.n_realized} · Still open ${o.n_unrealized} · Wins ${o.win_n} / Losses ${o.loss_n}
-        ${o.spy_matched!=null ? ` · SPY same-hold <b class="${cls(o.spy_matched)}">${fmtPct(o.spy_matched)}</b>` : ""}
-        ${o.alpha!=null ? ` · alpha <b class="${cls(o.alpha)}">${fmtPct(o.alpha)}</b>` : ""}
-        ${o.pct_beat_spy!=null ? ` · beat SPY ${(o.pct_beat_spy*100).toFixed(0)}% of trades` : ""}</div>
-      <div class="period-panel">
+      <p class="explain">Average result per trade from ${niceDate(win.start)} to ${niceDate(win.end)}. Every trade counts the same. We compare each stock with the S&amp;P 500 over the days we actually held it.</p>
+      <div class="stats">
+        <div class="stat"><div class="k">All trades</div><div class="v ${or.total==null?'':cls(or.total)}">${fmtPct(or.total)}</div></div>
+        <div class="stat"><div class="k">Closed</div><div class="v ${or.realized==null?'':cls(or.realized)}">${fmtPct(or.realized)}</div></div>
+        <div class="stat"><div class="k">Still open</div><div class="v ${or.unrealized==null?'':cls(or.unrealized)}">${fmtPct(or.unrealized)}</div></div>
+      </div>
+      <p class="explain">${o.n_realized} closed, ${o.n_unrealized} still open. ${o.win_n} finished up, ${o.loss_n} finished down. ${spyLine(o)}</p>
+      <div class="period-panel" onclick="event.stopPropagation()">
         ${periodTableHtml(o.periods)}
       </div>
-    </div>
-    <div class="card">
-      <h3>Rules</h3>
-      <p class="muted" style="margin:0 0 4px">Same 3 metrics as Overall (rule return %) · parentheses = this rule’s $ as % of overall $ · click for logic + windows</p>
-      ${rulesHtml || '<p class="muted">No rules yet</p>'}
-    </div>`;
+    </article>
+    <article class="card">
+      <h2>The rule</h2>
+      <p class="explain">Open it for the picture, and for the exact buy and sell rules.</p>
+      ${rulesHtml || '<p class="explain">No rules yet.</p>'}
+    </article>`;
 }
 
 function toggleOverall() {
   const el = document.getElementById("overall-card");
-  if (!el) return;
-  el.classList.toggle("open");
+  if (el) el.classList.toggle("open");
 }
-
 function toggleRule(rid) {
   const el = document.getElementById("rule-" + rid);
   if (!el) return;
@@ -247,11 +437,8 @@ function toggleRule(rid) {
 
 function buildLegend() {
   document.getElementById("legend").innerHTML = `
-    <span style="display:inline-flex;align-items:center;gap:4px;font-size:11px;color:#64748b;margin-right:12px">
-      <span style="width:10px;height:10px;border-radius:2px;background:${COLOR.trigger};display:inline-block"></span>Rule triggered</span>
-    <span style="display:inline-flex;align-items:center;gap:4px;font-size:11px;color:#64748b;margin-right:12px">
-      <span style="width:10px;height:10px;border-radius:2px;background:${COLOR.idle};display:inline-block"></span>No trigger</span>
-    <span style="font-size:11px;color:#94a3b8">· Click green → tickers · click ticker → why-buy K-line</span>`;
+    <span class="key"><span class="sw" style="background:${COLOR.trigger}"></span>Bought</span>
+    <span class="key"><span class="sw" style="background:${COLOR.idle}"></span>No buy</span>`;
 }
 
 function buildCalendar() {
@@ -267,9 +454,9 @@ function buildCalendar() {
     m++; if (m > 12) { m = 1; y++; }
   }
 
-  let html = '<div style="display:flex;margin-left:36px;gap:2px;margin-bottom:4px">';
+  let html = '<div class="cal-row"><div class="cal-label"></div>';
   for (let d = 1; d <= 31; d++) {
-    html += `<div style="width:14px;text-align:center;font-size:8px;color:#94a3b8;flex-shrink:0">${d}</div>`;
+    html += `<div class="cell daynum">${d}</div>`;
   }
   html += "</div>";
 
@@ -278,26 +465,25 @@ function buildCalendar() {
     let cells = "";
     for (let day = 1; day <= 31; day++) {
       if (day > dim) {
-        cells += '<div style="width:14px;height:14px;flex-shrink:0"></div>';
+        cells += '<div class="cell"></div>';
         continue;
       }
       const ds = `${yr}-${String(mo).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
-      const dd = days[ds];
-      if (!dd) {
-        cells += `<div style="width:14px;height:14px;border-radius:2px;background:${COLOR.idle};flex-shrink:0"></div>`;
+      if (isWeekend(ds)) {
+        cells += '<div class="cell"></div>';
         continue;
       }
-      const bg = COLOR[dd.status] || COLOR.idle;
-      const tip = `${dd.full_date} — ${dd.n_triggers ? dd.n_triggers + " trigger(s)" : "no trigger"}`;
-      if (dd.status === "trigger") {
-        cells += `<div id="sq-${ds}" class="sq" style="width:14px;height:14px;border-radius:2px;background:${bg};cursor:pointer;flex-shrink:0" onclick="showDay('${ds}')" title="${tip}"></div>`;
+      const dd = days[ds];
+      const n = dd && dd.n_triggers ? dd.n_triggers : 0;
+      const tip = n ? `${dd.full_date}: ${n} buy${n === 1 ? "" : "s"}` : `${monthAbbr(mo)} ${day}: no buy`;
+      if (dd && dd.status === "trigger") {
+        cells += `<div id="sq-${ds}" class="cell sq" onclick="showDay('${ds}')" title="${tip}"></div>`;
       } else {
-        cells += `<div style="width:14px;height:14px;border-radius:2px;background:${bg};flex-shrink:0" title="${tip}"></div>`;
+        cells += `<div class="cell" style="background:${COLOR.idle}" title="${tip}"></div>`;
       }
     }
-    html += `<div style="display:flex;align-items:center;margin-bottom:3px">
-      <div style="width:34px;font-size:10px;font-weight:600;color:#64748b;flex-shrink:0;text-align:right;padding-right:4px">${monthAbbr(mo)}</div>
-      <div style="display:flex;gap:2px">${cells}</div></div>`;
+    const yy = String(yr).slice(2);
+    html += `<div class="cal-row"><div class="cal-label">${monthAbbr(mo)} '${yy}</div>${cells}</div>`;
   }
   document.getElementById("calendar").innerHTML = html;
 }
@@ -305,12 +491,13 @@ function buildCalendar() {
 function showDay(ds) {
   const d = DATA.days[ds];
   if (!d || d.status !== "trigger") return;
-  document.querySelectorAll(".sq").forEach(el => el.style.outline = "");
+  document.querySelectorAll(".sq").forEach(el => el.classList.remove("on"));
   const sq = document.getElementById("sq-" + ds);
-  if (sq) sq.style.outline = "2px solid #2563eb";
+  if (sq) sq.classList.add("on");
   document.getElementById("chart-panel").style.display = "none";
   activeTrig = null;
 
+  const multi = !oneRule();
   let rows = "";
   for (const id of d.trigger_ids) {
     const t = DATA.triggers[id];
@@ -320,32 +507,34 @@ function showDay(ds) {
     const rr = t.realized_roi ?? stakeRoi(rp, t.stake);
     const ur = t.unrealized_roi ?? stakeRoi(up, t.stake);
     const tr = t.roi ?? stakeRoi(t.pnl, t.stake);
+    const note = [reasonText(t), kindText(t.kind)].filter(Boolean).join(" ");
+    const both = Math.abs(rr) > 1e-6 && Math.abs(ur) > 1e-6;
+    const nums = both
+      ? `<div>Closed <b class="${cls(rr)}">${fmtPct(rr)}</b></div>
+         <div>Still open <b class="${cls(ur)}">${fmtPct(ur)}</b></div>
+         <div>Together <b class="${cls(tr)}">${fmtPct(tr)}</b></div>`
+      : `<div>${t.status === "realized" ? "Result" : "So far"} <b class="${cls(tr)}">${fmtPct(tr)}</b></div>`;
     rows += `
-      <div class="trig" id="trig-${id}" onclick="showTicker('${id}')">
-        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
-          <span style="font-weight:800;font-size:16px">${t.ticker}</span>
-          <span class="pill">${t.status === "realized" ? "closed" : "open · managing"}</span>
-          <span class="muted">rule <b>${t.rule_title || t.rule}</b> · ${t.kind}</span>
-          <span class="muted" style="margin-left:auto"></span>
+      <div class="trade" id="trig-${id}" onclick="showTicker('${id}')">
+        <div class="trade-top">
+          <span class="ticker">${t.ticker}</span>
+          <span class="pill">${t.status === "realized" ? "Closed" : "Still holding"}</span>
+          ${multi ? `<span class="meta">${nl(t.rule_title || t.rule)}</span>` : ""}
         </div>
-        <div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:8px;font-size:13px">
-          <div>Realized <b class="${cls(rr)}">${fmtPct(rr)}</b></div>
-          <div>Unrealized <b class="${cls(ur)}">${fmtPct(ur)}</b></div>
-          <div>Total <b class="${cls(tr)}">${fmtPct(tr)}</b></div>
-        </div>
-        <div class="muted" style="margin-top:4px">$1k paper · entry $${t.entry} on ${t.entry_date}${t.reason && t.reason !== "open" ? " · " + t.reason : (t.status === "unrealized" ? " · managing" : "")}</div>
+        <div class="nums">${nums}</div>
+        <p class="explain">Bought at ${money(t.entry)} on ${niceDate(t.entry_date)}. ${nl(note)}</p>
       </div>`;
   }
 
   const el = document.getElementById("day-detail");
+  const n = d.n_triggers;
   el.style.display = "block";
   el.innerHTML = `
-    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:6px">
-      <div style="font-size:18px;font-weight:700">${d.full_date}</div>
-      <div class="muted">${d.weekday}</div>
-      <span style="font-size:11px;padding:2px 10px;border-radius:12px;color:#fff;background:#16a34a">${d.n_triggers} trigger(s)</span>
+    <div class="card-head">
+      <h2>${d.full_date}</h2>
+      <span class="meta">${d.weekday} · ${n} buy${n === 1 ? "" : "s"}</span>
     </div>
-    <p class="muted" style="margin:0 0 12px">Click a ticker → K-line of the buy + the setup before it</p>
+    <p class="explain">Click a stock to see why we bought it.</p>
     ${rows}`;
   el.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
@@ -355,7 +544,7 @@ function showTicker(id) {
   const ch = DATA.charts[id];
   if (!t) return;
   activeTrig = id;
-  document.querySelectorAll(".trig").forEach(el => el.classList.remove("active"));
+  document.querySelectorAll(".trade").forEach(el => el.classList.remove("active"));
   const card = document.getElementById("trig-" + id);
   if (card) card.classList.add("active");
 
@@ -363,11 +552,12 @@ function showTicker(id) {
   const up = t.unrealized_pnl ?? (t.status === "unrealized" ? t.pnl : 0);
   const rr = t.realized_roi ?? stakeRoi(rp, t.stake);
   const ur = t.unrealized_roi ?? stakeRoi(up, t.stake);
+  const tail = t.status === "realized"
+    ? `Sold ${niceDate(t.exit_date)}. Result <span class="${cls(rr)}">${fmtPct(rr)}</span>.`
+    : `Still holding. So far <span class="${cls(ur)}">${fmtPct(ur)}</span>. Latest price ${money(t.mark)}.`;
   document.getElementById("chart-caption").innerHTML =
-    `<b>${t.ticker}</b> · why-buy + ${t.status === "realized" ? "15d after exit" : "active mark"}`
-    + ` · Realized <span class="${cls(rr)}">${fmtPct(rr)}</span>`
-    + ` · Unrealized <span class="${cls(ur)}">${fmtPct(ur)}</span>`
-    + (t.status === "unrealized" ? ` · mark $${t.mark}` : ` · exited ${t.exit_date || ""}`);
+    `<b>${t.ticker}</b> · why we bought. ${tail}`
+    + ` The chart starts a few months before the buy${t.status === "realized" ? " and runs a couple of weeks past the sale" : " and runs through the latest price"}.`;
 
   const panel = document.getElementById("chart-panel");
   panel.style.display = "block";
@@ -378,7 +568,6 @@ function showTicker(id) {
 function visibleMAs() {
   return [...document.querySelectorAll('.toggles input[data-ma]:checked')].map(x => x.dataset.ma);
 }
-
 function whyBuyRange(r, ch) {
   const lookback = (DATA.chart_defaults && DATA.chart_defaults.lookback) || 90;
   const postExit = (DATA.chart_defaults && DATA.chart_defaults.post_exit) || 15;
@@ -387,11 +576,9 @@ function whyBuyRange(r, ch) {
   const i0 = Math.max(0, i - lookback);
   let i1;
   if (r.exit_date && ch.dates.indexOf(r.exit_date) >= 0) {
-    // Closed: setup → exit + post-exit window to judge the sell
     const iExit = ch.dates.indexOf(r.exit_date);
     i1 = Math.min(ch.dates.length - 1, iExit + postExit);
   } else {
-    // Open: setup → latest bar (so mark / management path stays visible)
     i1 = ch.dates.length - 1;
   }
   return [ch.dates[i0], ch.dates[i1]];
@@ -399,7 +586,7 @@ function whyBuyRange(r, ch) {
 
 function drawChart(r, ch) {
   if (!ch) {
-    document.getElementById("chart").innerHTML = '<div style="color:#94a3b8;padding:40px;text-align:center">No OHLC for this ticker</div>';
+    document.getElementById("chart").innerHTML = '<div style="color:#94a3b8;padding:40px;text-align:center">No price history for this stock.</div>';
     return;
   }
   const traces = [{
@@ -424,7 +611,7 @@ function drawChart(r, ch) {
   }];
   const annotations = [{
     x: r.entry_date, y: r.entry, ax: 0, ay: -36,
-    text: `BUY $${Number(r.entry).toFixed(2)}`, showarrow: true, arrowhead: 2,
+    text: `Buy ${money(r.entry)}`, showarrow: true, arrowhead: 2,
     bgcolor: "#5b9fd4", font: { color: "#0f1419", size: 11 }, borderpad: 3,
   }];
   if (why.pivot != null) {
@@ -436,7 +623,7 @@ function drawChart(r, ch) {
     });
     annotations.push({
       x: r.entry_date, y: why.pivot, ax: 50, ay: 18, showarrow: false,
-      text: `pivot $${why.pivot}`, font: { color: "#5b9fd4", size: 10 },
+      text: `Top of box ${money(why.pivot)}`, font: { color: "#5b9fd4", size: 10 },
     });
   }
   if (why.stop != null) {
@@ -453,28 +640,27 @@ function drawChart(r, ch) {
   const sellX = [], sellY = [], sellText = [];
   (r.fills || []).forEach(f => {
     const reason = (f.reason || "").trim().toLowerCase();
-    // Skip mark-to-market stubs; only real exits get a Sell marker
     if (!f.date || !reason || reason === "open") return;
     sellX.push(f.date); sellY.push(f.price);
-    sellText.push(`SELL @$${Number(f.price).toFixed(2)}<br>${f.reason || ""}`);
+    const plain = REASON[f.reason] || f.reason || "Sold";
+    sellText.push(`Sell ${money(f.price)}<br>${plain}`);
     shapes.push({
       type: "line", x0: f.date, x1: f.date, y0: 0, y1: 1, yref: "paper",
       line: { color: "#f5a623", width: 1, dash: "dot" },
     });
   });
-  // live mark for open tickets
   if (r.status === "unrealized" && r.mark != null) {
     const last = ch.dates[ch.dates.length - 1];
     traces.push({
       type: "scatter", mode: "markers", x: [last], y: [r.mark],
       marker: { symbol: "circle", size: 10, color: "#38bdf8", line: { width: 1, color: "#fff" } },
-      name: "Mark", text: [`MARK $${Number(r.mark).toFixed(2)}`], hoverinfo: "text",
+      name: "Latest", text: [`Latest ${money(r.mark)}`], hoverinfo: "text",
     });
   }
   traces.push({
     type: "scatter", mode: "markers", x: [r.entry_date], y: [r.entry],
     marker: { symbol: "triangle-up", size: 14, color: "#5b9fd4", line: { width: 1, color: "#fff" } },
-    name: "Buy", text: [`BUY $${Number(r.entry).toFixed(2)}`], hoverinfo: "text",
+    name: "Buy", text: [`Buy ${money(r.entry)}`], hoverinfo: "text",
   });
   if (sellX.length) {
     traces.push({
@@ -485,16 +671,15 @@ function drawChart(r, ch) {
   }
 
   const range = whyBuyRange(r, ch);
-
   Plotly.newPlot("chart", traces, {
     paper_bgcolor: "#1a2332", plot_bgcolor: "#1a2332",
-    margin: { l: 50, r: 20, t: 30, b: 40 },
+    margin: { l: 50, r: 20, t: 24, b: 40 },
     xaxis: { rangeslider: { visible: false }, gridcolor: "#2a3548", color: "#8b9bb4", range },
     yaxis: { gridcolor: "#2a3548", color: "#8b9bb4", side: "right" },
-    legend: { orientation: "h", y: 1.1, font: { color: "#8b9bb4", size: 11 } },
+    legend: { orientation: "h", y: 1.12, font: { color: "#8b9bb4", size: 11 } },
     shapes, annotations,
-    font: { color: "#e7ecf3", family: "IBM Plex Sans, sans-serif" },
-  }, { responsive: true, displayModeBar: true, displaylogo: false });
+    font: { color: "#e7ecf3" },
+  }, { responsive: true, displayModeBar: false });
 }
 
 document.querySelector(".toggles").addEventListener("change", () => {
@@ -503,18 +688,19 @@ document.querySelector(".toggles").addEventListener("change", () => {
 });
 
 fetch("portal_data.json")
-  .then(r => r.json())
+  .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
   .then(data => {
     DATA = data;
     const w = data.window || {};
     document.getElementById("sub").textContent =
-      `Rolling 12m · $${data.performance.stake_per_trigger}/trigger · ${w.start || "?"} → ${w.end || data.asof} · updated ${data.generated}`;
+      `Last 12 months, ${niceDate(w.start)} to ${niceDate(w.end || data.asof)}. Updated ${niceDate(String(data.generated || "").slice(0, 10))}.`;
     buildPerf();
     buildLegend();
     buildCalendar();
   })
   .catch(err => {
-    document.getElementById("sub").textContent = "Failed to load portal_data.json: " + err;
+    console.error(err);
+    document.getElementById("sub").textContent = "The notebook didn’t load. Refresh the page and try again.";
   });
 </script>
 </body>
