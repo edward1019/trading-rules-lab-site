@@ -192,6 +192,11 @@
     .stat { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
     .stat .v { font-size: 22px; margin-top: 0; }
   }
+  table.cmp { width: 100%; border-collapse: collapse; font-size: 14px; margin: 6px 0 10px; font-variant-numeric: tabular-nums; }
+  table.cmp th, table.cmp td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+  table.cmp th { color: var(--muted); font-weight: 550; font-size: 12.5px; }
+  table.cmp .num { text-align: right; }
+  .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 8px; vertical-align: middle; }
 </style>
 </head>
 <body>
@@ -204,6 +209,10 @@
   </header>
 
   <div class="stack" id="perf"></div>
+
+  <section class="card" id="compare" style="display:none"></section>
+
+  <section class="card" id="pending" style="display:none"></section>
 
   <section class="card cal-block">
     <h2>When it bought</h2>
@@ -720,6 +729,52 @@ document.querySelector(".toggles").addEventListener("change", () => {
   drawChart(DATA.triggers[activeTrig], DATA.charts[activeTrig]);
 });
 
+const CMP_COLOR = { lab: "#16a34a", baseline: "#2563eb", enhanced: "#ea580c", SPY: "#64748b" };
+function money0(v) { return "$" + Number(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function buildCompare() {
+  const c = DATA.compare;
+  const el = document.getElementById("compare");
+  if (!c) return;
+  const rows = c.rows.map(r => `<tr>
+      <td><span class="swatch" style="background:${CMP_COLOR[r.key]}"></span>${r.name}</td>
+      <td class="num">${money0(r.value)}</td>
+      <td class="num ${cls(r.return)}">${fmtPct(r.return)}</td>
+      <td class="num ${r.vs_spy == null ? "" : cls(r.vs_spy)}">${r.vs_spy == null ? "" : (r.vs_spy >= 0 ? "+" : "") + (r.vs_spy * 100).toFixed(2) + " pts"}</td>
+    </tr>`).join("");
+  const days = c.dates.length - 1;
+  el.innerHTML = `
+    <h2>Side by side: this rule vs the Grok portfolios</h2>
+    <p class="explain">A pretend $10,000 in each, all starting at the ${niceDate(c.start)} close. Updated through ${niceDate(c.asof)}${days ? ` (${days} trading day${days === 1 ? "" : "s"})` : " — the first day, so everything is still at the start"}.</p>
+    <table class="cmp">
+      <thead><tr><th>Strategy</th><th class="num">Value</th><th class="num">Return</th><th class="num">vs SPY</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <div id="cmp-chart"></div>
+    <p class="explain">${c.notes.join(" ")}</p>`;
+  el.style.display = "";
+  if (c.dates.length < 2) return;
+  const traces = Object.keys(CMP_COLOR).filter(k => c.series[k]).map(k => ({
+    x: c.dates, y: c.series[k], name: (c.rows.find(r => r.key === k) || {}).name || k,
+    mode: "lines", line: { color: CMP_COLOR[k], width: 2, dash: k === "SPY" ? "dash" : "solid" },
+    hovertemplate: "%{x}<br>$%{y:,.2f}<extra>%{fullData.name}</extra>",
+  }));
+  Plotly.newPlot("cmp-chart", traces, {
+    height: 320, margin: { l: 64, r: 16, t: 10, b: 36 },
+    yaxis: { tickprefix: "$", gridcolor: "#eef2f6" }, xaxis: { gridcolor: "#eef2f6" },
+    legend: { orientation: "h", y: -0.18 }, paper_bgcolor: "#fff", plot_bgcolor: "#fff",
+  }, { responsive: true, displayModeBar: false });
+}
+function buildPending() {
+  const p = DATA.pending || [];
+  const el = document.getElementById("pending");
+  if (!p.length) return;
+  el.innerHTML = `<h2>Buys at the next open</h2>
+    <p class="explain">These broke out at the latest close. The rule buys them at the next morning's open, unless the open jumps too far above the top of the box.</p>
+    <table class="cmp"><thead><tr><th>Stock</th><th>Signal close</th><th class="num">Top of box</th><th class="num">Stop</th></tr></thead>
+    <tbody>${p.map(s => `<tr><td>${s.ticker}</td><td>${niceDate(s.signal_date)}</td><td class="num">$${s.pivot}</td><td class="num">$${s.stop}</td></tr>`).join("")}</tbody></table>`;
+  el.style.display = "";
+}
+
 fetch("portal_data.json")
   .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
   .then(data => {
@@ -728,6 +783,8 @@ fetch("portal_data.json")
     document.getElementById("sub").textContent =
       `Last 12 months, ${niceDate(w.start)} to ${niceDate(w.end || data.asof)}. Updated ${niceDate(String(data.generated || "").slice(0, 10))}.`;
     buildPerf();
+    buildCompare();
+    buildPending();
     buildLegend();
     buildCalendar();
   })
