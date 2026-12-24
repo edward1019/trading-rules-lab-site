@@ -753,7 +753,7 @@ function buildCompare() {
     </table></div>
     <div id="cmp-chart"></div>
     <p class="explain">${c.notes.join(" ")}</p>
-    <p class="explain"><a href="grok/">Full Grok report: holdings, monthly results and costs →</a></p>`;
+    <p class="explain"><a href="report/">Scorecard: each strategy vs SPY, with risk →</a> · <a href="grok/">Full Grok report: holdings, monthly results and costs →</a></p>`;
   el.style.display = "";
   if (c.dates.length < 2 || typeof Plotly === "undefined") return;  // table still shows without the chart library
   const traces = Object.keys(CMP_COLOR).filter(k => c.series[k]).map(k => ({
