@@ -1,17 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="760" height="320" viewBox="0 0 760 320" font-family="-apple-system,Segoe UI,PingFang SC,sans-serif">
 <rect width="760" height="320" fill="#ffffff"/>
 <line x1="70" x2="650" y1="286.0" y2="286.0" stroke="#ececea"/><text x="62" y="290.0" font-size="11" fill="#666666" text-anchor="end">$9,912</text>
-<line x1="70" x2="650" y1="218.5" y2="218.5" stroke="#ececea"/><text x="62" y="222.5" font-size="11" fill="#666666" text-anchor="end">$9,968</text>
-<line x1="70" x2="650" y1="151.0" y2="151.0" stroke="#ececea"/><text x="62" y="155.0" font-size="11" fill="#666666" text-anchor="end">$10,024</text>
-<line x1="70" x2="650" y1="83.5" y2="83.5" stroke="#ececea"/><text x="62" y="87.5" font-size="11" fill="#666666" text-anchor="end">$10,081</text>
-<line x1="70" x2="650" y1="16.0" y2="16.0" stroke="#ececea"/><text x="62" y="20.0" font-size="11" fill="#666666" text-anchor="end">$10,137</text>
+<line x1="70" x2="650" y1="218.5" y2="218.5" stroke="#ececea"/><text x="62" y="222.5" font-size="11" fill="#666666" text-anchor="end">$9,976</text>
+<line x1="70" x2="650" y1="151.0" y2="151.0" stroke="#ececea"/><text x="62" y="155.0" font-size="11" fill="#666666" text-anchor="end">$10,041</text>
+<line x1="70" x2="650" y1="83.5" y2="83.5" stroke="#ececea"/><text x="62" y="87.5" font-size="11" fill="#666666" text-anchor="end">$10,105</text>
+<line x1="70" x2="650" y1="16.0" y2="16.0" stroke="#ececea"/><text x="62" y="20.0" font-size="11" fill="#666666" text-anchor="end">$10,170</text>
 <text x="70.0" y="310" font-size="11" fill="#666666" text-anchor="start">12-21</text>
-<text x="360.0" y="310" font-size="11" fill="#666666" text-anchor="middle">12-22</text>
-<text x="650.0" y="310" font-size="11" fill="#666666" text-anchor="end">12-23</text>
-<path d="M70.0,180.3 L360.0,182.8 L650.0,120.7" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M70.0,180.3 L360.0,125.0 L650.0,76.0" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M70.0,180.3 L360.0,226.0 L650.0,131.7" fill="none" stroke="#666666" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 4"/>
-<text x="658.0" y="80.0" font-size="12" fill="#191919">我们的 $10,087</text>
-<text x="658.0" y="124.7" font-size="12" fill="#191919">原版 $10,050</text>
-<text x="658.0" y="139.7" font-size="12" fill="#191919">SPY $10,040</text>
+<text x="263.3" y="310" font-size="11" fill="#666666" text-anchor="middle">12-22</text>
+<text x="456.7" y="310" font-size="11" fill="#666666" text-anchor="middle">12-23</text>
+<text x="650.0" y="310" font-size="11" fill="#666666" text-anchor="end">12-24</text>
+<path d="M70.0,193.8 L263.3,195.9 L456.7,141.8 L650.0,118.7" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M70.0,193.8 L263.3,145.5 L456.7,102.7 L650.0,78.4" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M70.0,193.8 L263.3,233.6 L456.7,151.4 L650.0,68.4" fill="none" stroke="#666666" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 4"/>
+<text x="658.0" y="72.4" font-size="12" fill="#191919">SPY $10,120</text>
+<text x="658.0" y="87.4" font-size="12" fill="#191919">我们的 $10,110</text>
+<text x="658.0" y="122.7" font-size="12" fill="#191919">简单 $10,072</text>
 </svg>
