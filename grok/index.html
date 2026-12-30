@@ -25,6 +25,15 @@
   blockquote p { margin: 0; }
   ul { padding-left: 20px; }
   footer { margin-top: 18px; font-size: 12.5px; color: #64748b; }
+  /* Phones: tighter tables; the chart keeps a readable size and scrolls, starting at its labelled right end. */
+  @media (max-width: 640px) {
+    .card { padding: 16px 14px; }
+    table { font-size: 13px; }
+    th, td { padding: 7px 5px; }
+    td:first-child { white-space: normal; min-width: 5.5em; }
+    p:has(> img) { overflow-x: auto; direction: rtl; }
+    p > img { width: 600px; max-width: none; }
+  }
 </style>
 </head>
 <body>
