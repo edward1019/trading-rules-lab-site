@@ -199,6 +199,20 @@
   table.cmp th { color: var(--muted); font-weight: 550; font-size: 12.5px; }
   table.cmp .num { text-align: right; }
   .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 8px; vertical-align: middle; }
+  .reports { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0 0 16px; }
+  .reports a {
+    display: block;
+    padding: 14px 16px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .reports a:hover, .reports a:focus-visible { border-color: #2563eb; }
+  .reports b { display: block; font-size: 15px; color: #2563eb; }
+  .reports span { display: block; margin-top: 4px; font-size: 13px; line-height: 1.45; color: var(--body); }
+  @media (max-width: 640px) { .reports { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -209,6 +223,11 @@
     <p class="lede">One breakout rule, written the way you’d explain it to a friend. Each buy is a pretend $1,000. We then see whether those buys beat the S&P 500. This is not real money, and it is not advice.</p>
     <p class="meta" id="sub">Loading the notebook…</p>
   </header>
+  <nav class="reports" aria-label="Reports">
+    <a href="report/"><b>Scorecard →</b><span>Is any strategy beating SPY? Start here.</span></a>
+    <a href="grok/"><b>Grok portfolios →</b><span>Holdings, monthly results and costs. In Chinese.</span></a>
+    <a href="reports/2026-10-13-baseline_luk/trade_charts.html"><b>Backtest charts →</b><span>Each trade in the October 2026 backtest.</span></a>
+  </nav>
 
   <div class="stack" id="perf"></div>
 
