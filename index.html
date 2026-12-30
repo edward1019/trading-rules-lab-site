@@ -768,7 +768,7 @@ function buildCompare() {
       <td class="num ${r.vs_spy == null || Math.abs(r.vs_spy) < 5e-5 ? "" : cls(r.vs_spy)}">${r.vs_spy == null ? "" : Math.abs(r.vs_spy) < 5e-5 ? "Same" : (r.vs_spy >= 0 ? "+" : "") + (r.vs_spy * 100).toFixed(2) + " pts"}</td>
     </tr>`).join("");
   const days = c.dates.length - 1;
-  // With no buys since the start, the Lab account is all SPY and the two lines are identical.
+  // With no stocks held since the start, the Lab account is all SPY and the two lines are identical.
   const same = !!(c.series.lab && c.series.SPY) && c.series.lab.every((v, i) => Math.abs(v - c.series.SPY[i]) < 0.01);
   el.innerHTML = `
     <h2>Side by side: this rule vs the Grok portfolios</h2>
@@ -777,7 +777,7 @@ function buildCompare() {
       <thead><tr><th>Strategy</th><th class="num">Value</th><th class="num">Return</th><th class="num">vs SPY</th></tr></thead>
       <tbody>${rows}</tbody>
     </table></div>
-    ${same && days ? `<p class="explain"><b>The Lab and SPY lines overlap.</b> The rule has bought nothing new since ${niceDate(c.start)}, so its whole $10,000 is still in SPY.</p>` : ""}
+    ${same && days ? `<p class="explain"><b>The Lab and SPY lines overlap.</b> The rule has held no stocks since ${niceDate(c.start)}, so its whole $10,000 is in SPY.</p>` : ""}
     <div id="cmp-chart"></div>
     <p class="explain">${c.notes.join(" ")}</p>
     <p class="explain"><a href="report/">Scorecard: each strategy vs SPY, with risk →</a> · <a href="grok/">Full Grok report: holdings, monthly results and costs →</a></p>`;
