@@ -760,7 +760,26 @@ document.querySelector(".toggles").addEventListener("change", () => {
   drawChart(DATA.triggers[activeTrig], DATA.charts[activeTrig]);
 });
 
-const CMP_COLOR = { lab: "#16a34a", baseline: "#2563eb", enhanced: "#ea580c", SPY: "#a3afbf" };
+const CMP_COLOR = { lab: "#16a34a", baseline: "#2563eb", enhanced: "#ea580c", SPY: "#a3afbf", main: "#7c3aed", beta: "#be123c", auto: "#0f172a" };
+const MINE = ["main", "beta", "auto"];
+const lastAt = v => v.reduce((at, x, i) => x == null ? at : i, -1);
+// The owner's real portfolios come from a separate file with names and scaled lines only. It is optional,
+// and can be a day behind, so each line is compared with SPY on its own last day.
+function addMine(c, mine) {
+  if (!c || !mine || mine.start !== c.start) return;
+  const rows = [];
+  MINE.filter(k => mine.series[k]).forEach(k => {
+    const byDay = Object.fromEntries(mine.dates.map((d, i) => [d, mine.series[k][i]]));
+    const v = c.dates.map(d => byDay[d] ?? null), i = lastAt(v);
+    if (i < 0) return;
+    c.series[k] = v;
+    rows.push({ key: k, name: `My ${mine.names[k]}`, value: v[i], return: v[i] / c.start_usd - 1, vs_spy: (v[i] - c.series.SPY[i]) / c.start_usd });
+  });
+  if (!rows.length) return;
+  c.rows = rows.concat(c.rows);
+  c.notes = c.notes.concat("“My” lines are real accounts, shown as if each had started with $10,000. Money moved in or out is not counted as a gain or loss."
+    + (mine.asof < c.asof ? ` They run through ${niceDate(mine.asof)}.` : ""));
+}
 function money0(v) { return "$" + Number(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 function buildCompare() {
   const c = DATA.compare;
@@ -777,7 +796,7 @@ function buildCompare() {
   const same = !!(c.series.lab && c.series.SPY) && c.series.lab.every((v, i) => Math.abs(v - c.series.SPY[i]) < 0.01);
   const picks = ["lab", "baseline", "enhanced"].filter(k => c.holdings && c.holdings[k]).concat("");
   el.innerHTML = `
-    <h2>Side by side: this rule vs the Grok portfolios</h2>
+    <h2>Side by side: ${c.series.main ? "my portfolios vs the strategies" : "this rule vs the Grok portfolios"}</h2>
     <p class="explain">A pretend $10,000 in each, all starting at the ${niceDate(c.start)} close. Updated through ${niceDate(c.asof)}${days ? ` (${days} trading day${days === 1 ? "" : "s"})` : " — the first day, so everything is still at the start"}.</p>
     <div class="tblwrap"><table class="cmp">
       <thead><tr><th>Strategy</th><th class="num">Value</th><th class="num">Return</th><th class="num">vs SPY</th></tr></thead>
@@ -798,9 +817,10 @@ function buildCompare() {
     holdTable(c, g);
   };
   el.querySelectorAll(".hpick button").forEach(x => { x.onclick = () => show(x.dataset.g); });
-  show(picks[0]);
+  show(c.series.main ? "" : picks[0]);  // with seven lines already there, stocks appear only when asked for
 }
 
+const CMP_KEYS = ["SPY", "lab", "baseline", "enhanced", ...MINE];
 const HOLD_NAME = { lab: "Lab", baseline: "Grok simple", enhanced: "Grok ours" };
 const pct1 = r => (Math.abs(r) < 5e-4 ? "" : r > 0 ? "+" : "−") + Math.abs(r * 100).toFixed(1) + "%";
 const usd2 = v => (v >= 0 ? "+$" : "−$") + Math.abs(v).toFixed(2);
@@ -811,13 +831,14 @@ function drawCompare(c, same, group) {
   const box = document.getElementById("cmp-chart");
   if (typeof Plotly === "undefined") return;  // tables still show without the chart library
   // SPY is a wide pale band drawn first, so a line on top of it never hides it.
-  const label = { lab: "Lab", baseline: "Grok simple", enhanced: "Grok ours", SPY: "SPY" };
-  const keys = ["SPY", "lab", "baseline", "enhanced"].filter(k => c.series[k]);
+  const label = { lab: "Lab", baseline: "Grok simple", enhanced: "Grok ours", SPY: "SPY",
+    ...Object.fromEntries(MINE.map(k => [k, (c.rows.find(r => r.key === k) || {}).name])) };
+  const keys = CMP_KEYS.filter(k => c.series[k]);
   const items = group ? c.holdings[group].items : [], few = items.length <= 5;
   const name = k => (c.rows.find(r => r.key === k) || {}).name || k;
   const traces = keys.map(k => ({
     x: c.dates, y: c.series[k], name: name(k), mode: "lines",
-    line: k === "SPY" ? { color: CMP_COLOR.SPY, width: 9 } : { color: CMP_COLOR[k], width: k === group ? 3.5 : 2 },
+    line: k === "SPY" ? { color: CMP_COLOR.SPY, width: 9 } : { color: CMP_COLOR[k], width: k === group || MINE.includes(k) ? 3.5 : 2 },
     hovertemplate: "%{x}<br>$%{y:,.2f}<extra>%{fullData.name}</extra>",
   })).concat(items.map(h => ({
     x: c.dates, y: h.values, name: h.ticker, mode: "lines", showlegend: false, opacity: few ? 1 : 0.6,
@@ -825,15 +846,15 @@ function drawCompare(c, same, group) {
     hovertemplate: "%{x}<br>$%{y:,.2f} if all in " + h.ticker + "<extra>" + h.ticker + "</extra>",
   })));
   const wide = box.clientWidth >= 560;  // phones: legend for the portfolios, end labels for the stocks only
-  const height = items.length > 5 ? 480 : items.length ? 380 : 320, plotH = height - 46;
+  const height = items.length > 5 ? 480 : items.length || c.series.main ? 380 : 320, plotH = height - 46;
   const last = c.dates.length - 1;
   const all = keys.flatMap(k => c.series[k]).concat(items.flatMap(h => h.values)).filter(v => v != null);
   const lo = Math.min(...all), hi = Math.max(...all), pad = (hi - lo || 1) * 0.08;
-  const legendH = wide ? 0 : 84;
+  const legendH = wide ? 0 : 20 * keys.length + 4;
   const perPx = (hi - lo + 2 * pad) / plotH;  // dollars per pixel of plot height
-  const ends = keys.filter(k => wide && c.series[k][last] != null && !(same && k === "lab")).map(k => ({
-    y: c.series[k][last], color: k === "SPY" ? "#475569" : CMP_COLOR[k], size: 12.5,
-    text: `<b>${same && k === "SPY" ? "SPY and Lab" : label[k]}</b> $${Math.round(c.series[k][last]).toLocaleString("en-US")}`,
+  const ends = keys.filter(k => wide && !(same && k === "lab")).map(k => [k, c.series[k][lastAt(c.series[k])]]).map(([k, end]) => ({
+    y: end, color: k === "SPY" ? "#475569" : CMP_COLOR[k], size: 12.5,
+    text: `<b>${same && k === "SPY" ? "SPY and Lab" : label[k]}</b> $${Math.round(end).toLocaleString("en-US")}`,
   })).concat(items.filter(h => h.values[last] != null).map(h => ({
     y: h.values[last], color: CMP_COLOR[group], size: 11.5, text: `${h.ticker} ${pct1(ownReturn(h))}`,
   }))).sort((p, q) => p.y - q.y);
@@ -871,7 +892,7 @@ function holdTable(c, group) {
         <tr><td>${rest.name}</td><td></td><td></td><td class="num ${cls(rest.gain)}">${usd2(rest.gain)}</td></tr>
         <tr><td><b>Total</b></td><td></td><td></td><td class="num"><b>${usd2(total)}</b></td></tr></tbody>
     </table></div>`;
-  const first = ["SPY", "lab", "baseline", "enhanced"].filter(k => c.series[k]).length;
+  const first = CMP_KEYS.filter(k => c.series[k]).length;
   let on = -1;
   el.querySelectorAll("tr[data-h]").forEach(row => {
     const pick = () => {
@@ -899,10 +920,13 @@ function buildPending() {
   el.style.display = "";
 }
 
-fetch("portal_data.json")
-  .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-  .then(data => {
+Promise.all([
+  fetch("portal_data.json").then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }),
+  fetch("my_portfolios.json").then(r => r.ok ? r.json() : null).catch(() => null),
+])
+  .then(([data, mine]) => {
     DATA = data;
+    try { addMine(data.compare, mine); } catch (err) { console.error(err); }
     const w = data.window || {};
     document.getElementById("sub").textContent =
       `Last 12 months, ${niceDate(w.start)} to ${niceDate(w.end || data.asof)}. Updated ${niceDate(String(data.generated || "").slice(0, 10))}.`
